@@ -24,17 +24,30 @@ release version="":
         die "$tag is already tagged."
     fi
 
+    # bump writes the stores' "what's new" unless it's already there. Note whether it was, so cancelling
+    # removes only a file bump made, never one written by hand.
+    changelogs=fastlane/metadata/android/en-US/changelogs
+    untracked_before="$(git ls-files --others --exclude-standard -- "$changelogs")"
     tools/release.py bump "$version"
+    store_notes="$(tools/release.py store-notes)"
     echo
     git --no-pager diff
+    if [ -z "$(git ls-files -- "$store_notes")" ]; then
+        echo "New file $store_notes:"
+        cat -- "$store_notes"
+    fi
     echo
     read -rp "Commit, push and tag $tag? [y/N] " answer
     if [ "$answer" != y ] && [ "$answer" != Y ]; then
         git restore -- :/
+        if [ -z "$(git ls-files -- "$store_notes")" ] && ! grep -qxF -- "$store_notes" <<< "$untracked_before"; then
+            rm -- "$store_notes"
+        fi
         die "Cancelled, and the changes undone."
     fi
 
-    if ! git diff --quiet; then
+    git add -- "$store_notes"
+    if ! git diff --quiet HEAD; then
         git commit --all --message "Release $version"
     fi
     git push origin main

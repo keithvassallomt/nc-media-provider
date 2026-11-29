@@ -36,6 +36,11 @@ jobs:
       - name: Read the release notes
         run: python3 tools/release.py notes "${GITHUB_REF_NAME#v}" > "$RUNNER_TEMP/notes.md"
 
+      # The stores' "what's new" for this versionCode: F-Droid shows it, and the play job sends it as the release
+      # notes. Without it, the release stops before building.
+      - name: Check the store notes
+        run: python3 tools/release.py store-notes
+
       # No Gradle cache: a release builds from a clean slate.
       - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
@@ -116,3 +121,69 @@ jobs:
       - name: Delete the release keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks"
+
+  # F-Droid builds the tag itself. This checks its build will match the signed APK just published.
+  fdroid:
+    needs: release
+    permissions: {}
+    uses: ./.github/workflows/fdroid-check.yml
+    with:
+      tag: ${{ github.ref_name }}
+
+  # Sends the release's AAB to Google Play's production track, with the store notes as the release notes. Google
+  # reviews it before it reaches anyone. fastlane comes from tools/play/Gemfile.lock.
+  play:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read # to download the AAB from the release
+    env:
+      BUNDLE_GEMFILE: ${{ github.workspace }}/tools/play/Gemfile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+
+      # The AAB as published, checked against the release's SHA256SUMS.
+      - name: Download the AAB from the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/play"
+          cd "$RUNNER_TEMP/play"
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern "*.aab" --pattern SHA256SUMS
+          sha256sum --check --ignore-missing SHA256SUMS
+
+      # Only the AAB and the release notes go up: the Play listing's text and images are managed in Play Console.
+      - name: Upload to Google Play
+        env:
+          SUPPLY_JSON_KEY_DATA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          SUPPLY_PACKAGE_NAME: com.keithvassallo.ncmediaprovider
+          SUPPLY_TRACK: production
+          SUPPLY_RELEASE_STATUS: completed
+          SUPPLY_METADATA_PATH: fastlane/metadata/android
+          SUPPLY_SKIP_UPLOAD_APK: "true"
+          SUPPLY_SKIP_UPLOAD_METADATA: "true"
+          SUPPLY_SKIP_UPLOAD_IMAGES: "true"
+          SUPPLY_SKIP_UPLOAD_SCREENSHOTS: "true"
+          FASTLANE_OPT_OUT_USAGE: "1"
+          FASTLANE_SKIP_UPDATE_CHECK: "1"
+          FASTLANE_HIDE_CHANGELOG: "1"
+          LC_ALL: C.UTF-8
+          LANG: C.UTF-8
+        run: |
+          set -euo pipefail
+          if [ -z "$SUPPLY_JSON_KEY_DATA" ]; then
+            echo "::error::The repository secret PLAY_SERVICE_ACCOUNT_JSON is not set (docs/releasing.md)."
+            exit 1
+          fi
+          export SUPPLY_AAB="$RUNNER_TEMP/play/nc-media-provider-$GITHUB_REF_NAME.aab"
+          export SUPPLY_VERSION_NAME="${GITHUB_REF_NAME#v}"
+          bundle exec fastlane supply

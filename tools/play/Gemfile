@@ -1,0 +1,6 @@
+# fastlane, for the Google Play upload in .github/workflows/release.yml and the key check in play-check.yml.
+# Gemfile.lock pins every gem it pulls in. To update: change the version here, then run in this folder
+#   podman run --rm -v "$PWD:/w:Z" -w /w docker.io/library/ruby:3.4 bundle lock --update --add-platform x86_64-linux
+source "https://rubygems.org"
+
+gem "fastlane", "2.241.2"
