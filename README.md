@@ -4,7 +4,7 @@ Your Nextcloud photos and videos in Android's own photo picker.
 
 <p align="center"><img src="art/icon/nmp_play_rounded.svg" alt="NC Media Provider logo" width="128"></p>
 
-> **Status:** out on [Google Play](https://play.google.com/store/apps/details?id=com.keithvassallo.ncmediaprovider) and [GitHub](https://github.com/keithvassallomt/nc-media-provider/releases/latest). F-Droid is [pending](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/51186).
+> **Status:** out on [Google Play](https://play.google.com/store/apps/details?id=com.keithvassallo.ncmediaprovider), [F-Droid](https://f-droid.org/packages/com.keithvassallo.ncmediaprovider) and [GitHub](https://github.com/keithvassallomt/nc-media-provider/releases/latest).
 
 > [!NOTE]
 > <img width="200" height="auto" alt="friendly-manifesto-badge" src="https://github.com/user-attachments/assets/cb91210b-0f66-46fe-93a8-a3a67857593c" /> <br>
@@ -32,9 +32,9 @@ Some apps, such as Messenger, use their own photo grid instead of Android's pick
 
 ## Quick start
 
-<a href="https://play.google.com/store/apps/details?id=com.keithvassallo.ncmediaprovider"><img src="docs/images/badge_google_play.png" alt="Get it on Google Play" width="161"></a> <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/keithvassallomt/nc-media-provider"><img src="docs/images/badge_obtainium.png" alt="Get it on Obtainium" width="161"></a>
+<a href="https://play.google.com/store/apps/details?id=com.keithvassallo.ncmediaprovider"><img src="docs/images/badge_google_play.png" alt="Get it on Google Play" width="161"></a> <a href="https://f-droid.org/packages/com.keithvassallo.ncmediaprovider"><img src="docs/images/badge_fdroid.png" alt="Get it on F-Droid" width="161"></a> <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/keithvassallomt/nc-media-provider"><img src="docs/images/badge_obtainium.png" alt="Get it on Obtainium" width="161"></a>
 
-1. Install NC Media Provider from [Google Play](https://play.google.com/store/apps/details?id=com.keithvassallo.ncmediaprovider), download the APK from the [latest release](https://github.com/keithvassallomt/nc-media-provider/releases/latest), or add it to [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/keithvassallomt/nc-media-provider), which keeps it updated from the GitHub releases.
+1. Install NC Media Provider from [Google Play](https://play.google.com/store/apps/details?id=com.keithvassallo.ncmediaprovider) or [F-Droid](https://f-droid.org/packages/com.keithvassallo.ncmediaprovider), download the APK from the [latest release](https://github.com/keithvassallomt/nc-media-provider/releases/latest), or add it to [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/keithvassallomt/nc-media-provider), which keeps it updated from the GitHub releases.
 2. Turn on Developer options: open **Settings > About phone** and tap **Build number** seven times.
 3. Open the app and let Android trust it as a photo source, with Shizuku or with a computer (below). This is the only fiddly part, and you only do it once.
 4. Sign in to your Nextcloud and choose your photo folders. The app walks you through it.
