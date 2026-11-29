@@ -1,0 +1,127 @@
+name: F-Droid check
+
+# Builds a release the way F-Droid will, and checks the result matches the signed APK on the GitHub release.
+# F-Droid publishes our signed APK only when its own build from source is the same apart from the signature, and
+# skips any version that isn't. The steps follow the "fdroid build" job of fdroiddata's merge request pipeline
+# (https://gitlab.com/fdroid/fdroiddata/-/blob/master/.gitlab-ci.yml), in F-Droid's buildserver image, with the
+# recipe as merged into fdroiddata. The Release workflow runs this once the release is published. To check a
+# release again, run it by hand from the Actions tab with the tag.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: The release tag, such as v0.1.1
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release tag, such as v0.1.1
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  fdroid-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container:
+      image: registry.gitlab.com/fdroid/fdroidserver:buildserver-trixie
+    defaults:
+      run:
+        shell: bash
+    env:
+      APP_ID: com.keithvassallo.ncmediaprovider
+      TAG: ${{ inputs.tag }}
+      # What /etc/profile.d/bsenv.sh sets in the image, and what fdroiddata's pipeline exports.
+      ANDROID_HOME: /opt/android-sdk
+      DEBIAN_FRONTEND: noninteractive
+      LC_ALL: C.UTF-8
+      home_vagrant: /home/vagrant
+      fdroidserver: /home/vagrant/fdroidserver
+      PYTHONPATH: /home/vagrant/fdroidserver:/home/vagrant/fdroidserver/examples
+      PYTHONUNBUFFERED: "true"
+      serverwebroot: /tmp
+    steps:
+      - name: Set up the buildserver
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::$TAG isn't a release tag such as v0.1.1."; exit 1; }
+          apt-get update
+          apt-get -y dist-upgrade
+          # fdroiddata's pipeline adds these to match the production buildserver.
+          sdkmanager "platform-tools" "build-tools;31.0.0"
+          rm -rf "$fdroidserver"
+          git clone --depth 1 https://gitlab.com/fdroid/fdroidserver.git "$fdroidserver"
+          git -C "$fdroidserver" log -1 --format='fdroidserver %H %cs'
+          git -C "$home_vagrant/gradlew-fdroid" pull
+          echo "$fdroidserver" >> "$GITHUB_PATH"
+
+      # Runs F-Droid's own update check on the recipe from fdroiddata, as F-Droid's bot will for a new tag. If it
+      # can't find the version, F-Droid never builds it.
+      - name: Run F-Droid's update check on the recipe
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --filter=blob:none --sparse https://gitlab.com/fdroid/fdroiddata.git fdroiddata
+          cd fdroiddata
+          git sparse-checkout set --no-cone /config.yml /config/ "/metadata/$APP_ID.yml"
+          git log -1 --format='fdroiddata %H %cs'
+          fdroid checkupdates --auto --verbose "$APP_ID"
+          git --no-pager diff
+          version="${TAG#v}"
+          version_code="$(awk -v want="$version" '
+            $1 == "-" && $2 == "versionName:" { name = $3; gsub(/["\047]/, "", name) }
+            $1 == "versionCode:" && name == want { print $2; exit }' "metadata/$APP_ID.yml")"
+          if [ -z "$version_code" ]; then
+            echo "::error::F-Droid's update check added no build for $version, so F-Droid won't build it. See its output above."
+            exit 1
+          fi
+          current="$(sed -n 's/^CurrentVersion: //p' "metadata/$APP_ID.yml")"
+          if [ "$current" != "$version" ]; then
+            echo "::notice::F-Droid's current version is $current, not $version."
+          fi
+          echo "VERSION_CODE=$version_code" >> "$GITHUB_ENV"
+
+      # fdroid build downloads the signed APK named by the recipe's Binaries line, compares it with its own build,
+      # and fails if they differ. The F-Droid build image's vagrant user runs the build, as on F-Droid's servers.
+      - name: Build it like F-Droid and compare with the signed APK
+        run: |
+          set -euo pipefail
+          apt-get install -y sudo openjdk-21-jdk-headless
+          update-alternatives --set java /usr/lib/jvm/java-21-openjdk-amd64/bin/java
+          cp -R fdroiddata/build "$home_vagrant/build"
+          mkdir -p "$home_vagrant/metadata"
+          cp "fdroiddata/metadata/$APP_ID.yml" "$home_vagrant/metadata/"
+          for d in logs tmp unsigned .android .gradle; do
+            mkdir -p "$home_vagrant/$d"
+          done
+          chown -R vagrant "$home_vagrant"
+          cd "$home_vagrant"
+          (unset CI; sudo --preserve-env --user vagrant \
+            env PATH="$fdroidserver:$(sudo --user vagrant -i printenv PATH)" \
+                HOME="$home_vagrant" GRADLE_USER_HOME="$home_vagrant/.gradle" \
+            fdroid build --verbose --test --refresh-scanner --on-server --no-tarball "$APP_ID:$VERSION_CODE")
+          binary="tmp/binaries/${APP_ID}_${VERSION_CODE}.binary.apk"
+          if [ ! -f "$binary" ]; then
+            echo "::error::fdroid build finished, but $binary is missing, so the APKs weren't compared."
+            exit 1
+          fi
+          echo "F-Droid's build of $TAG matches the signed APK on the GitHub release."
+
+      - name: Collect the build logs
+        if: failure()
+        run: |
+          mkdir -p fdroid-logs
+          cp -R "$home_vagrant/logs" fdroid-logs/ 2> /dev/null || true
+          cp "fdroiddata/metadata/$APP_ID.yml" fdroid-logs/ 2> /dev/null || true
+          find "$home_vagrant/tmp" -maxdepth 1 -name '*.log' -exec cp {} fdroid-logs/ \; 2> /dev/null || true
+
+      - name: Upload the build logs
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: fdroid-logs
+          path: fdroid-logs
+          if-no-files-found: ignore
