@@ -162,13 +162,15 @@ jobs:
           sha256sum --check --ignore-missing SHA256SUMS
 
       # Only the AAB and the release notes go up: the Play listing's text and images are managed in Play Console.
+      # The notes live in fastlane's en-US folder, F-Droid's default language, but the Play listing's default
+      # language is en-GB, so they go up from a copy under that language.
       - name: Upload to Google Play
         env:
+          PLAY_LANGUAGE: en-GB
           SUPPLY_JSON_KEY_DATA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           SUPPLY_PACKAGE_NAME: com.keithvassallo.ncmediaprovider
           SUPPLY_TRACK: production
           SUPPLY_RELEASE_STATUS: completed
-          SUPPLY_METADATA_PATH: fastlane/metadata/android
           SUPPLY_SKIP_UPLOAD_APK: "true"
           SUPPLY_SKIP_UPLOAD_METADATA: "true"
           SUPPLY_SKIP_UPLOAD_IMAGES: "true"
@@ -184,6 +186,10 @@ jobs:
             echo "::error::The repository secret PLAY_SERVICE_ACCOUNT_JSON is not set (docs/releasing.md)."
             exit 1
           fi
+          notes="$(python3 tools/release.py store-notes)"
+          export SUPPLY_METADATA_PATH="$RUNNER_TEMP/play-metadata"
+          mkdir -p "$SUPPLY_METADATA_PATH/$PLAY_LANGUAGE/changelogs"
+          cp -- "$notes" "$SUPPLY_METADATA_PATH/$PLAY_LANGUAGE/changelogs/"
           export SUPPLY_AAB="$RUNNER_TEMP/play/nc-media-provider-$GITHUB_REF_NAME.aab"
           export SUPPLY_VERSION_NAME="${GITHUB_REF_NAME#v}"
           bundle exec fastlane supply

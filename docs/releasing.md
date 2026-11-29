@@ -60,7 +60,7 @@ git tag -d v0.2.0
 
 ## Google Play
 
-The Release workflow's `play` job uploads the release's AAB to the production track with [fastlane supply](https://docs.fastlane.tools/actions/supply/), using the stores' "what's new" as the release notes. It sends nothing else: the listing's text and images are edited in Play Console. Google still reviews each release before it reaches anyone. fastlane and every gem it uses are pinned in `tools/play/Gemfile.lock`.
+The Release workflow's `play` job uploads the release's AAB to the production track with [fastlane supply](https://docs.fastlane.tools/actions/supply/), using the stores' "what's new" as the release notes. The notes go up in English (United Kingdom), `en-GB`, the Play listing's default language, although the file lives in fastlane's `en-US` folder (F-Droid's default). If the listing's default language ever changes, change `PLAY_LANGUAGE` in `release.yml` to match. The job sends nothing else: the listing's text and images are edited in Play Console. Google still reviews each release before it reaches anyone. fastlane and every gem it uses are pinned in `tools/play/Gemfile.lock`.
 
 The upload signs in with a Google Cloud service account that may release this app and nothing else. Setting one up:
 
