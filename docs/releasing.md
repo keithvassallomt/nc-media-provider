@@ -66,7 +66,7 @@ The upload signs in with a Google Cloud service account that may release this ap
 
 1. In [Google Cloud](https://console.cloud.google.com), with the Google account that owns the Play developer account, pick or create a project. Under **APIs & Services > Library**, enable the **Google Play Android Developer API**.
 2. Under **IAM & Admin > Service Accounts**, create a service account. It needs no Cloud roles. On its **Keys** tab, add a key of type JSON, which downloads a `.json` file.
-3. In [Play Console](https://play.google.com/console), under **Users and permissions**, invite the service account's email address. Give it no account permissions. Under **App permissions**, add NC Media Provider with **View app information and download bulk reports (read-only)** and **Release to production, exclude devices, and use Play App Signing**.
+3. In [Play Console](https://play.google.com/console), under **Users and permissions**, invite the service account's email address. Give it no account permissions. Under **App permissions**, add NC Media Provider with **View app information (read only)** and **Release to production, exclude devices and use Play app signing**. **View app quality information (read-only)** comes with the first.
 4. Save the key as the repository secret, then delete the `.json` file from the computer, after keeping a copy with the keystore backup:
 
    ```sh
