@@ -8,6 +8,8 @@ List each change under [Unreleased] as it's made, under one of Added, Changed, D
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-09
+
 ### Changed
 
 - New Memories versions are used as soon as your server has them, without waiting for an app update. If one answers in a form the app can't read, it goes back to Nextcloud's own dates, as before.
@@ -39,6 +41,7 @@ List each change under [Unreleased] as it's made, under one of Added, Changed, D
 - A setup checklist that activates the app with Shizuku on the phone or adb from a computer. No root needed.
 - Share for a bug report, which collects diagnostics with the server's address and the user name masked.
 
-[unreleased]: https://github.com/keithvassallomt/nc-media-provider/compare/v0.1.1...HEAD
+[unreleased]: https://github.com/keithvassallomt/nc-media-provider/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/keithvassallomt/nc-media-provider/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/keithvassallomt/nc-media-provider/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/keithvassallomt/nc-media-provider/releases/tag/v0.1.0

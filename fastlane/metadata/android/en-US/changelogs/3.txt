@@ -1,0 +1,2 @@
+• New Memories versions are used as soon as your server has them, without waiting for an app update. If one answers in a form the app can't read, it goes back to Nextcloud's own dates, as before.
+• Memories 11 is supported. Until now the app said "Memories 11.1.4 isn't supported yet" and fell back to Nextcloud's own dates, without Memories' live photos or people.
