@@ -230,7 +230,7 @@ class HomeActivity : AppCompatActivity() {
                 !repository.useMemories -> getString(R.string.tile_memories_off)
                 memories?.version == null -> getString(R.string.tile_memories_unchecked)
                 memories.version.isEmpty() -> getString(R.string.tile_memories_absent)
-                !memories.supported -> getString(R.string.tile_memories_untested, memories.version)
+                !memories.supported -> getString(R.string.tile_memories_too_old, memories.version)
                 else -> getString(R.string.tile_memories_on)
             }
             tile(binding.tileMemories, R.string.tile_memories_title, repository.useMemories, memoriesDetail)

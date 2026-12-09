@@ -88,7 +88,7 @@ class LibraryStore(
         }
 
     /**
-     * Forgets everything Memories said, when it's switched off, gone, or untested, so every row goes
+     * Forgets everything Memories said, when it's switched off, gone, or too old, so every row goes
      * back to core and header values (#41). Returns true when any row changed.
      */
     fun clearMemories(): Boolean = database.runInTransaction<Boolean> {

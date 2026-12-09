@@ -959,9 +959,9 @@ class LibraryRepository private constructor(context: Context) {
     /**
      * Takes dates, sizes and live-photo pairs from Memories (#39 to #41). WebDAV still decides
      * what is in the library; Memories only overrides values of files it indexed, matched by file ID
-     * and etag. Its API is internal and undocumented, so only tested versions are used, and nothing
-     * here can fail a sync: a network or server error keeps the values last read, while Memories
-     * switched off, gone, untested or answering in a form this can't read puts back core values.
+     * and etag. Its API is internal and undocumented, and nothing here can fail a sync: a network or
+     * server error keeps the values last read, while Memories switched off, gone, too old or
+     * answering in a form this can't read puts back core values.
      *
      * Reads the whole timeline with each full listing, otherwise only the days whose file count
      * changed. Reading stops when the job is stopped, on a network error, or after
@@ -976,7 +976,7 @@ class LibraryRepository private constructor(context: Context) {
             val version = client.memoriesVersion(account)
             settings.memoriesVersion = version.orEmpty()
             if (version == null || !MemoriesApi.isSupported(version)) {
-                if (version != null) Log.i(TAG, "Memories $version is untested: using core values")
+                if (version != null) Log.i(TAG, "Memories $version is too old: using core values")
                 return store.clearMemories()
             }
             val days = client.memoriesDays(account)

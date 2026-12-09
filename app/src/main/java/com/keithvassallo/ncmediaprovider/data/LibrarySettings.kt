@@ -40,7 +40,7 @@ class LibrarySettings(context: Context) {
         set(value) = preferences.edit { putBoolean(KEY_RESPECT_NO_MEDIA, value) }
 
     /**
-     * Take dates, sizes and live-photo pairs from Memories when the server has a tested version
+     * Take dates, sizes and live-photo pairs from Memories when the server has Memories 8 or newer
      * (#39). Turning it off puts back the core values at the next sync.
      */
     var useMemories: Boolean

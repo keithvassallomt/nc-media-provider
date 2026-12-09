@@ -142,7 +142,7 @@
     <string name="memories_status_off">Off: the picker uses Nextcloud’s own dates.</string>
     <string name="memories_status_unchecked">Your server is checked for Memories at the next sync.</string>
     <string name="memories_status_absent">Memories isn’t installed on your server, or isn’t available to your account.</string>
-    <string name="memories_status_untested">Memories %1$s hasn’t been tested with this app, so its dates aren’t used.</string>
+    <string name="memories_status_too_old">Memories %1$s is too old for this app, which needs Memories 8 or newer, so its dates aren’t used.</string>
     <string name="memories_status_active">Memories %1$s. Items dated by it: %2$d. Live-photo videos hidden: %3$d.</string>
     <string name="precache_running">Downloading: %1$d of %2$d ready.</string>
     <string name="notify_channel">Account and setup</string>
@@ -298,7 +298,7 @@
     <string name="tile_memories_off">Nextcloud’s own dates</string>
     <string name="tile_memories_unchecked">Checked at the next sync</string>
     <string name="tile_memories_absent">Memories isn’t on your server</string>
-    <string name="tile_memories_untested">Memories %1$s isn’t supported yet</string>
+    <string name="tile_memories_too_old">Memories %1$s is too old</string>
     <string name="tile_precache_title">Thumbnail pre-cache</string>
     <string name="tile_precache_off">Thumbnails load as you scroll</string>
     <string name="tile_precache_ready">Ready: %1$d of %2$d</string>

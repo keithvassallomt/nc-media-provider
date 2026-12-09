@@ -17,7 +17,7 @@ class MemoriesApiTest {
     private fun fixture(server: String, name: String) = File("../testdata/nextcloud/$server/$name").readText()
 
     @Test
-    fun `reads the version, and only tested versions are used`() {
+    fun `reads the version, and versions from 8 on are used`() {
         assertEquals("8.1.0", MemoriesApi.parseVersion(fixture("33-full", "memories-describe.json")))
         assertEquals("9.0.1", MemoriesApi.parseVersion(fixture("35-full", "memories-describe.json")))
         assertEquals("10.1.0", MemoriesApi.parseVersion(fixture("35-full-memories10", "memories-describe.json")))
@@ -28,7 +28,7 @@ class MemoriesApiTest {
         assertTrue(MemoriesApi.isSupported("10.1.0"))
         assertTrue(MemoriesApi.isSupported("11.1.4"))
         assertFalse(MemoriesApi.isSupported("7.3.1"))
-        assertFalse(MemoriesApi.isSupported("12.0.0"))
+        assertTrue(MemoriesApi.isSupported("12.0.0"))
         assertFalse(MemoriesApi.isSupported("dev"))
     }
 

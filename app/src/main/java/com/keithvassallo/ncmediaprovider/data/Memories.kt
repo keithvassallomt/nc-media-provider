@@ -39,9 +39,12 @@ data class MemoriesDay(
  * tested against saved responses: Memories' API is internal and undocumented, and may change.
  */
 internal object MemoriesApi {
-    /** The Memories versions this layer was tested against (8.1 and 9.0 in Phase 6, 10.1 and 11.1 since); others are left alone. */
+    /**
+     * The oldest Memories this layer reads. Newer versions are used without waiting for an app
+     * update: 8.1 to 11.1 were each checked against saved responses, and an answer this can't read
+     * falls back to core values.
+     */
     private const val MIN_MAJOR = 8
-    private const val MAX_MAJOR = 11
 
     /** Memories marks a photo with its motion inside (a Pixel motion photo, say) with this prefix. */
     private const val SELF_CONTAINED_LIVE_PREFIX = "self__"
@@ -54,7 +57,7 @@ internal object MemoriesApi {
         runCatching { JSONObject(json).optString("version", "") }.getOrNull()?.takeIf(String::isNotEmpty)
 
     fun isSupported(version: String): Boolean =
-        version.substringBefore('.').toIntOrNull()?.let { it in MIN_MAJOR..MAX_MAJOR } ?: false
+        version.substringBefore('.').toIntOrNull()?.let { it >= MIN_MAJOR } ?: false
 
     /** The timeline's days and how many files each holds, from `api/days`. */
     @Throws(JSONException::class)

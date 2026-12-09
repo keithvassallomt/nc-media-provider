@@ -245,7 +245,7 @@ class DetailsActivity : AppCompatActivity() {
                 !repository.useMemories -> getString(R.string.memories_status_off)
                 memories.version == null -> getString(R.string.memories_status_unchecked)
                 memories.version.isEmpty() -> getString(R.string.memories_status_absent)
-                !memories.supported -> getString(R.string.memories_status_untested, memories.version)
+                !memories.supported -> getString(R.string.memories_status_too_old, memories.version)
                 else -> getString(R.string.memories_status_active, memories.version, memories.enriched, memories.liveVideos)
             }
         }
