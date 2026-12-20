@@ -8,6 +8,10 @@ List each change under [Unreleased] as it's made, under one of Added, Changed, D
 
 ## [Unreleased]
 
+### Fixed
+
+- Setup works again on Android 14 to 16 with a server on your local network. Tapping Continue in "Allow local network access" went straight back to the setup screen, because that permission only exists from Android 17. Older versions now skip the step, and Details no longer shows a local network card there.
+
 ## [0.1.2] - 2026-12-09
 
 ### Changed

@@ -2,7 +2,6 @@ package com.keithvassallo.ncmediaprovider.ui
 
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.pm.PackageManager
 import android.os.Bundle
 import android.text.format.DateUtils
 import android.text.format.Formatter
@@ -18,9 +17,12 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.keithvassallo.ncmediaprovider.BuildConfig
 import com.keithvassallo.ncmediaprovider.R
 import com.keithvassallo.ncmediaprovider.activation.DeviceConfigUserService
+import com.keithvassallo.ncmediaprovider.data.ACCESS_LOCAL_NETWORK
 import com.keithvassallo.ncmediaprovider.data.LibraryRepository
 import com.keithvassallo.ncmediaprovider.data.LibrarySyncWorker
 import com.keithvassallo.ncmediaprovider.data.SyncProgress
+import com.keithvassallo.ncmediaprovider.data.hasLocalNetworkAccess
+import com.keithvassallo.ncmediaprovider.data.localNetworkPermissionExists
 import com.keithvassallo.ncmediaprovider.databinding.ActivityDetailsBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -212,8 +214,10 @@ class DetailsActivity : AppCompatActivity() {
             .show()
     }
 
+    /** Before Android 17 there is no permission to grant, so the card is hidden (#65). */
     private fun renderLocalNetwork() {
-        val granted = checkSelfPermission(ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED
+        binding.localNetworkCard.visibility = if (localNetworkPermissionExists) View.VISIBLE else View.GONE
+        val granted = hasLocalNetworkAccess()
         binding.localNetworkStatus.setText(if (granted) R.string.local_network_granted else R.string.local_network_missing)
         binding.grantLocalNetworkButton.visibility = if (granted) View.GONE else View.VISIBLE
     }
@@ -254,9 +258,5 @@ class DetailsActivity : AppCompatActivity() {
     private fun copy(text: CharSequence) {
         getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(getString(R.string.app_name), text))
         Toast.makeText(this, R.string.commands_copied, Toast.LENGTH_SHORT).show()
-    }
-
-    private companion object {
-        const val ACCESS_LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
     }
 }

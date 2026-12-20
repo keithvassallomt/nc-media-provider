@@ -1,7 +1,6 @@
 package com.keithvassallo.ncmediaprovider.ui
 
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.SystemClock
 import androidx.activity.result.contract.ActivityResultContracts
@@ -13,12 +12,14 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.keithvassallo.ncmediaprovider.R
+import com.keithvassallo.ncmediaprovider.data.ACCESS_LOCAL_NETWORK
 import com.keithvassallo.ncmediaprovider.data.LibraryRepository
 import com.keithvassallo.ncmediaprovider.data.LoginFlow
 import com.keithvassallo.ncmediaprovider.data.LoginGrant
 import com.keithvassallo.ncmediaprovider.data.NextcloudHttpException
 import com.keithvassallo.ncmediaprovider.data.PlainHttpNotAllowedException
 import com.keithvassallo.ncmediaprovider.data.ServerApi
+import com.keithvassallo.ncmediaprovider.data.hasLocalNetworkAccess
 import com.keithvassallo.ncmediaprovider.data.isLocalNetworkAddress
 import java.net.ConnectException
 import java.net.InetAddress
@@ -132,7 +133,7 @@ class LoginFlowController(
         }
         if (isHttp && !isLocal) return fail(activity.getString(R.string.sign_in_http_public))
         plainHttp = isHttp
-        if (isLocal && activity.checkSelfPermission(ACCESS_LOCAL_NETWORK) != PackageManager.PERMISSION_GRANTED) {
+        if (isLocal && !activity.hasLocalNetworkAccess()) {
             MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.sign_in_local_network_title)
                 .setMessage(R.string.sign_in_local_network_message)
@@ -199,8 +200,6 @@ class LoginFlowController(
     )
 
     private companion object {
-        const val ACCESS_LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
-
         // Nextcloud keeps a login flow open for 20 minutes.
         const val LOGIN_TIMEOUT_MS = 20L * 60L * 1_000L
         const val POLL_INTERVAL_MS = 3_000L

@@ -288,8 +288,9 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Local network. -->
+            <!-- Local network: Android 17 and newer only (#65). -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/localNetworkCard"
                 style="@style/Widget.Material3.CardView.Filled"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
