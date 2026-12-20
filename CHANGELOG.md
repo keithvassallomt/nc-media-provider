@@ -8,6 +8,8 @@ List each change under [Unreleased] as it's made, under one of Added, Changed, D
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-20
+
 ### Fixed
 
 - Setup works again on Android 14 to 16 with a server on your local network. Tapping Continue in "Allow local network access" went straight back to the setup screen, because that permission only exists from Android 17. Older versions now skip the step, and Details no longer shows a local network card there.
@@ -45,7 +47,8 @@ List each change under [Unreleased] as it's made, under one of Added, Changed, D
 - A setup checklist that activates the app with Shizuku on the phone or adb from a computer. No root needed.
 - Share for a bug report, which collects diagnostics with the server's address and the user name masked.
 
-[unreleased]: https://github.com/keithvassallomt/nc-media-provider/compare/v0.1.2...HEAD
+[unreleased]: https://github.com/keithvassallomt/nc-media-provider/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/keithvassallomt/nc-media-provider/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/keithvassallomt/nc-media-provider/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/keithvassallomt/nc-media-provider/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/keithvassallomt/nc-media-provider/releases/tag/v0.1.0
