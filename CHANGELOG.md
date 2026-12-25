@@ -8,6 +8,8 @@ List each change under [Unreleased] as it's made, under one of Added, Changed, D
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-25
+
 ### Fixed
 
 - Photos in folders other people shared with you now show when you've chosen more than one library folder. Nextcloud left them out of any search that named several folders, so they were missing from the picker and the photo keyboard. The app now searches each folder on its own, and lists the whole library again once after the update.
@@ -51,7 +53,8 @@ List each change under [Unreleased] as it's made, under one of Added, Changed, D
 - A setup checklist that activates the app with Shizuku on the phone or adb from a computer. No root needed.
 - Share for a bug report, which collects diagnostics with the server's address and the user name masked.
 
-[unreleased]: https://github.com/keithvassallomt/nc-media-provider/compare/v0.1.3...HEAD
+[unreleased]: https://github.com/keithvassallomt/nc-media-provider/compare/v0.1.4...HEAD
+[0.1.4]: https://github.com/keithvassallomt/nc-media-provider/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/keithvassallomt/nc-media-provider/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/keithvassallomt/nc-media-provider/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/keithvassallomt/nc-media-provider/compare/v0.1.0...v0.1.1
