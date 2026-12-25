@@ -50,7 +50,7 @@ class NextcloudClientIntegrationTest {
     fun `paged listing matches one unpaged request`() {
         // Read-only, so it is also safe against a real server (Phase 2.2 check on Keith's library).
         val paged = client.listMedia(account, folders, listOf("image/")).files
-        val whole = client.search(account, folders, listOf("image/"), null, 1_000_000)
+        val whole = client.search(account, folder, listOf("image/"), null, 1_000_000)
         assertEquals(whole.size, paged.size)
         assertEquals(whole.map(RemoteFile::fileId).toSet(), paged.map(RemoteFile::fileId).toSet())
     }
@@ -112,6 +112,26 @@ class NextcloudClientIntegrationTest {
         } finally {
             call(Request.Builder().url(dir).delete())
         }
+    }
+
+    @Test
+    fun `a folder someone shared is found next to the user's own`() {
+        // Read-only. The test servers' "Shared trip" is bob's, mounted in alice's home (#66).
+        val shared = System.getenv("NC_TEST_SHARED_FOLDER") ?: "/Shared trip"
+        assumeTrue("no $shared here", runCatching { client.folderEntry(account, shared) }.isSuccess)
+        val media = listOf("image/", "video/")
+        val own = client.listMedia(account, listOf(folder), media).files.map(RemoteFile::fileId)
+        val sharedOnly = client.listMedia(account, listOf(shared), media).files.map(RemoteFile::fileId)
+        assertTrue("nothing in $shared", sharedOnly.isNotEmpty())
+        val both = client.listMedia(account, listOf(folder, shared), media).files.map(RemoteFile::fileId)
+        assertEquals((own + sharedOnly).toSet(), both.toSet())
+        assertEquals(both.toSet().size, both.size)
+
+        // Change checks see folders inside the share too: every listed file's folder has an etag.
+        val roots = listOf(folder, shared).map { folderKey(client.folderEntry(account, it).href) }
+        val known = client.listSubfolders(account, listOf(folder, shared)).map { folderKey(it.href) } + roots
+        val holding = client.listMedia(account, listOf(shared), media).files.map { parentFolderKey(it.href) }.toSet()
+        assertEquals(emptySet<String>(), holding - known.toSet())
     }
 
     @Test

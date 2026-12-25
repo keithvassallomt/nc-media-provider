@@ -1112,8 +1112,9 @@ class LibraryRepository private constructor(context: Context) {
     /**
      * Checks for changes without listing everything (#15). Nextcloud changes a folder's etag
      * whenever anything below it changes, so unchanged etags on the library folders mean nothing to
-     * do; otherwise one request returns every folder's etag, and only the folders whose etag moved
-     * are re-listed, one level each. Favourites are checked apart, since favouriting changes no etag.
+     * do; otherwise one request per library folder returns every etag below it, and only the folders
+     * whose etag moved are re-listed, one level each. Favourites are checked apart, since favouriting
+     * changes no etag.
      *
      * Falls back to a full listing in two rare cases a folder walk can't settle: a marker file such
      * as `.nomedia` came or went, which shows or hides whole trees; or folders were removed while some
@@ -1548,9 +1549,10 @@ class LibraryRepository private constructor(context: Context) {
 
         /**
          * What the listing includes. A change makes the next sync list everything, without
-         * starting a new library: 2 added videos, 3 pairs live photos by name.
+         * starting a new library: 2 added videos, 3 pairs live photos by name, 4 finds folders shared
+         * by others when several folders are chosen (#66).
          */
-        private const val LISTING_VERSION = 3
+        private const val LISTING_VERSION = 4
 
         /** Catches what etags miss: external storage, and metadata Nextcloud fills in later. */
         private const val FULL_LISTING_INTERVAL_MS = 7L * 24L * 60L * 60L * 1_000L

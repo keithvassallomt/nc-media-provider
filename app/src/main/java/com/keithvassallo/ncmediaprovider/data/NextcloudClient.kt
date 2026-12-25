@@ -45,25 +45,28 @@ class NextcloudClient {
         .callTimeout(60, TimeUnit.SECONDS)
         .build()
 
-    /** Lists every file under [folders] whose MIME type starts with one of [mimePrefixes], newest first. */
+    // Every search below asks about one folder at a time: a request naming several misses the folders
+    // other people shared (see [SearchRequest]).
+
+    /** Lists every file under [folders] whose MIME type starts with one of [mimePrefixes], newest first in each. */
     internal fun listMedia(
         account: NextcloudAccount,
         folders: List<String>,
         mimePrefixes: List<String>,
         pageSize: Int = LIST_PAGE_SIZE,
         onBatch: (List<RemoteFile>) -> Unit = {},
-    ): Listing = listByModifiedWindows(pageSize, onBatch) { filter, limit ->
-        search(account, folders, mimePrefixes, filter, limit)
+    ): Listing = listByModifiedWindows(folders, pageSize, onBatch) { folder, filter, limit ->
+        search(account, folder, mimePrefixes, filter, limit)
     }
 
     fun search(
         account: NextcloudAccount,
-        folders: List<String>,
+        folder: String,
         mimePrefixes: List<String>,
         modified: ModifiedFilter?,
         limit: Int,
     ): List<RemoteFile> {
-        val body = SearchRequest.body(account.userId, folders, mimePrefixes, modified, limit)
+        val body = SearchRequest.body(account.userId, folder, mimePrefixes, modified, limit)
         val request = Request.Builder()
             .url(account.server().newBuilder().addPathSegments("remote.php/dav/").build())
             .method("SEARCH", body.toRequestBody(XML))
@@ -97,19 +100,19 @@ class NextcloudClient {
         }
     }
 
-    /** Every folder below [folders], with its etag, in one request. */
+    /** Every folder below [folders], with its etag, in one request for each of [folders]. */
     fun listSubfolders(account: NextcloudAccount, folders: List<String>): List<DavEntry> =
-        davSearch(account, SearchRequest.folders(account.userId, folders)) { MultistatusParser.parseEntries(it) }
+        folders.flatMap { folder -> davSearch(account, SearchRequest.folders(account.userId, folder)) { MultistatusParser.parseEntries(it) } }
             .filter(DavEntry::isFolder)
 
     /** File IDs of the favourites below [folders]. */
     fun favoriteIds(account: NextcloudAccount, folders: List<String>, mimePrefixes: List<String>): Set<String> =
-        davSearch(account, SearchRequest.favorites(account.userId, folders, mimePrefixes)) { MultistatusParser.parseEntries(it) }
+        folders.flatMap { folder -> davSearch(account, SearchRequest.favorites(account.userId, folder, mimePrefixes)) { MultistatusParser.parseEntries(it) } }
             .mapNotNullTo(HashSet(), DavEntry::fileId)
 
     /** The [SearchRequest.HIDING_MARKERS] files below [folders]. */
     fun hidingMarkers(account: NextcloudAccount, folders: List<String>): List<DavEntry> =
-        davSearch(account, SearchRequest.markers(account.userId, folders)) { MultistatusParser.parseEntries(it) }
+        folders.flatMap { folder -> davSearch(account, SearchRequest.markers(account.userId, folder)) { MultistatusParser.parseEntries(it) } }
             .filterNot(DavEntry::isFolder)
 
     /**

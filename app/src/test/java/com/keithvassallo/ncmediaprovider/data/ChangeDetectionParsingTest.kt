@@ -61,10 +61,10 @@ class ChangeDetectionParsingTest {
 
     @Test
     fun `change detection requests ask for the right things`() {
-        val folders = SearchRequest.folders("alice", listOf("/Photos"))
+        val folders = SearchRequest.folders("alice", "/Photos")
         assertTrue(folders.contains("<d:literal>httpd/unix-directory</d:literal>"))
         assertTrue(folders.contains("<d:href>/files/alice/Photos</d:href>"))
-        val favorites = SearchRequest.favorites("alice", listOf("/Photos"), listOf("image/"))
+        val favorites = SearchRequest.favorites("alice", "/Photos", listOf("image/"))
         assertTrue(favorites.contains("<d:eq><d:prop><oc:favorite/></d:prop><d:literal>1</d:literal></d:eq>"))
         assertTrue(PropfindRequest.FILES.contains("<d:resourcetype/>"))
     }

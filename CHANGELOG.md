@@ -8,6 +8,10 @@ List each change under [Unreleased] as it's made, under one of Added, Changed, D
 
 ## [Unreleased]
 
+### Fixed
+
+- Photos in folders other people shared with you now show when you've chosen more than one library folder. Nextcloud left them out of any search that named several folders, so they were missing from the picker and the photo keyboard. The app now searches each folder on its own, and lists the whole library again once after the update.
+
 ## [0.1.3] - 2026-12-20
 
 ### Fixed
